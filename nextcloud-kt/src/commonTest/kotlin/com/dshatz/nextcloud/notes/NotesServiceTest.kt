@@ -123,7 +123,7 @@ class NotesServiceTest {
 
         val request = requests.single()
         assertEquals(HttpMethod.Post, request.method)
-        assertEquals("""{"title":"T","content":"C"}""", String(request.body.toByteArray()))
+        assertEquals("""{"title":"T","content":"C"}""", request.body.toByteArray().decodeToString())
     }
 
     @Test
@@ -136,7 +136,7 @@ class NotesServiceTest {
         val request = requests.last()
         assertEquals(HttpMethod.Put, request.method)
         assertEquals("\"etag3\"", request.headers[HttpHeaders.IfMatch])
-        assertEquals("""{"content":"new"}""", String(request.body.toByteArray()))
+        assertEquals("""{"content":"new"}""", request.body.toByteArray().decodeToString())
     }
 
     @Test
@@ -146,7 +146,7 @@ class NotesServiceTest {
             else json(noteJson(3))
         }.notes
 
-        val error = assertFailsWith<NextcloudException.Conflict> { service.update(service.get(3), NoteDraft(title = "Mine")) }
+        val error = assertFailsWith<NoteConflictException> { service.update(service.get(3), NoteDraft(title = "Mine")) }
 
         assertEquals("Server", error.serverNote.title)
         assertEquals("fresh", error.serverNote.etag)

@@ -50,7 +50,7 @@ internal fun createHttpClient(
         }
         HttpResponseValidator {
             handleResponseExceptionWithRequest { cause, _ ->
-                if (cause is ResponseException) throw cause.response.toNextcloudException()
+                if (cause is ResponseException) throw cause.response.status.toNextcloudException()
             }
         }
     }

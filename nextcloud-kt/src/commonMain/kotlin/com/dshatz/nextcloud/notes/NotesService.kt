@@ -1,7 +1,5 @@
 package com.dshatz.nextcloud.notes
 
-import com.dshatz.nextcloud.http.NextcloudException
-
 /** Nextcloud Notes API v1. */
 public interface NotesService {
     /** Loads all notes, optionally limited to [category], following server-side chunking. */
@@ -17,8 +15,12 @@ public interface NotesService {
 
     public suspend fun create(draft: NoteDraft): Note
 
-    /** Updates [note] if it is unchanged on the server, otherwise throws [NextcloudException.Conflict]. */
+    /** Updates [note] if it is unchanged on the server, otherwise throws [NoteConflictException]. */
     public suspend fun update(note: Note, draft: NoteDraft): Note
 
+    /** Deletes the note. When the trash bin app is enabled, it can be found in [trashed]. */
     public suspend fun delete(id: Long)
+
+    /** Notes in the trash bin, most recently deleted first. Notes inside a trashed category folder are not listed. */
+    public suspend fun trashed(): List<TrashedNote>
 }

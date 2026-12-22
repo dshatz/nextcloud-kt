@@ -28,7 +28,7 @@ class LoginFlowTest {
             when (request.url.encodedPath) {
                 "/index.php/login/v2" -> json(initBody)
                 "/login/v2/poll" -> {
-                    pollCalls += String(request.body.toByteArray())
+                    pollCalls += request.body.toByteArray().decodeToString()
                     val status = remaining.removeFirst()
                     if (status == HttpStatusCode.OK) json(resultBody) else respond("", status)
                 }

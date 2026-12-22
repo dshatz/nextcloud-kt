@@ -4,6 +4,7 @@ import com.dshatz.nextcloud.Credentials
 import com.dshatz.nextcloud.testing.DockerNextcloud
 import com.dshatz.nextcloud.NextcloudClient
 import com.dshatz.nextcloud.http.NextcloudException
+import com.dshatz.nextcloud.notes.NoteConflictException
 import com.dshatz.nextcloud.notes.NoteDraft
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -84,7 +85,7 @@ class NotesIntegrationTest {
         val original = notes.create(NoteDraft(title = "Shared", content = "v1"))
         val remoteEdit = notes.update(original, NoteDraft(content = "v2"))
 
-        val conflict = assertFailsWith<NextcloudException.Conflict> {
+        val conflict = assertFailsWith<NoteConflictException> {
             notes.update(original, NoteDraft(content = "v3"))
         }
 

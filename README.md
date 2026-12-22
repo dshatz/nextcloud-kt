@@ -6,7 +6,8 @@ Targets: Android, JVM, iOS (arm64, x64, simulator arm64).
 
 Covered so far:
 - Login Flow v2 (browser login that returns an app password)
-- Notes app API (list, delta sync, create, update, delete)
+- Notes app API (list, delta sync, create, update, delete, trashed notes)
+- Trash bin (list, download, restore, delete, empty) over WebDAV
 - Current user profile and avatar
 
 API docs: https://dshatz.github.io/nextcloud-kt/
@@ -34,6 +35,9 @@ NextcloudClient.create(credentials, userAgent = "My App").use { client ->
     val me = client.user.current()
     val notes = client.notes.list()
     client.notes.create(NoteDraft(title = "Hello", content = "From Kotlin"))
+
+    val trashed = client.notes.trashed()
+    client.trash.restore(trashed.first().item)
 }
 ```
 

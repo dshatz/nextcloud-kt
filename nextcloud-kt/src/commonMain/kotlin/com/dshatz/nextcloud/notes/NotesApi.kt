@@ -8,6 +8,8 @@ import de.jensklingenberg.ktorfit.http.POST
 import de.jensklingenberg.ktorfit.http.PUT
 import de.jensklingenberg.ktorfit.http.Path
 import de.jensklingenberg.ktorfit.http.Query
+import de.jensklingenberg.ktorfit.http.ReqBuilder
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.statement.HttpResponse
 
 internal interface NotesApi {
@@ -30,8 +32,12 @@ internal interface NotesApi {
         @Path("id") id: Long,
         @Header("If-Match") etag: String,
         @Body draft: NoteDraftDto,
-    ): NoteDto
+        @ReqBuilder builder: HttpRequestBuilder.() -> Unit,
+    ): HttpResponse
 
     @DELETE("notes/{id}")
     suspend fun delete(@Path("id") id: Long)
+
+    @GET("settings")
+    suspend fun settings(): NotesSettingsDto
 }

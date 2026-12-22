@@ -33,6 +33,7 @@ kotlin {
             implementation(libs.ktor.logging)
             implementation(libs.kotlinx.coroutines)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.xmlutil.serialization)
         }
         androidMain.dependencies {
             implementation(libs.ktor.okhttp)
