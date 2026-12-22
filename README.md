@@ -2,7 +2,7 @@
 
 Kotlin Multiplatform client for Nextcloud APIs.
 
-Targets: Android, JVM, iOS (arm64, simulator arm64).
+Targets: Android, JVM, iOS (arm64, x64, simulator arm64).
 
 Covered so far:
 - Login Flow v2 (browser login that returns an app password)
@@ -53,7 +53,7 @@ Publishing a GitHub release tagged `vX.Y.Z` (or `X.Y.Z`) publishes version `X.Y.
 deploys the docs to GitHub Pages.
 
 Repository secrets: `MAVEN_USERNAME`, `MAVEN_PASSWORD` (Central Portal user token), `GPG_PRIVATE_KEY`
-(ASCII-armored), `GPG_PASSWORD` (empty if the key has none).
+(ASCII-armored, no passphrase).
 
 ## License
 
