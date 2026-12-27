@@ -1,6 +1,11 @@
 package com.dshatz.nextcloud.notes
 
+import com.dshatz.nextcloud.dav.UserFiles
 import com.dshatz.nextcloud.http.requireSuccess
+import com.dshatz.nextcloud.sharing.Share
+import com.dshatz.nextcloud.sharing.ShareOptions
+import com.dshatz.nextcloud.sharing.ShareService
+import com.dshatz.nextcloud.sharing.ShareType
 import com.dshatz.nextcloud.trash.TrashItem
 import com.dshatz.nextcloud.trash.TrashService
 import io.ktor.client.call.body
@@ -12,6 +17,8 @@ import io.ktor.http.fromHttpToGmtDate
 internal class RemoteNotesService(
     private val api: NotesApi,
     private val trash: TrashService,
+    private val sharing: ShareService,
+    private val files: UserFiles,
 ) : NotesService {
 
     override suspend fun list(category: String?): List<Note> = fetch(category, pruneBefore = null).changed
@@ -56,6 +63,23 @@ internal class RemoteNotesService(
         val folder = settings.notesPath.trim('/')
         val extensions = NOTE_EXTENSIONS + settings.fileSuffix.extension()
         return trash.list().mapNotNull { it.toTrashedNote(folder, extensions) }
+    }
+
+    override suspend fun share(id: Long, type: ShareType, shareWith: String?, options: ShareOptions): Share =
+        sharing.create(files.pathOf(id), type, shareWith, options)
+
+    override suspend fun shares(id: Long): List<Share> = sharing.list(files.pathOf(id))
+
+    override suspend fun shareCategory(category: String, type: ShareType, shareWith: String?, options: ShareOptions): Share =
+        sharing.create(categoryPath(category), type, shareWith, options)
+
+    override suspend fun categoryShares(category: String): List<Share> = sharing.list(categoryPath(category))
+
+    private suspend fun categoryPath(category: String): String {
+        val name = category.trim('/')
+        require(name.isNotEmpty()) { "Category must not be empty, share the notes folder through ShareService instead" }
+        val folder = api.settings().notesPath.trim('/')
+        return listOf(folder, name).filter { it.isNotEmpty() }.joinToString("/", prefix = "/")
     }
 
     /** Mirrors the server's rules for which files are notes. */

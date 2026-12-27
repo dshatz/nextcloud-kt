@@ -11,11 +11,21 @@ class DockerNextcloud private constructor(private val container: String, val ser
 
     val adminLogin = ADMIN_USER
 
-    fun createAppPassword(): String =
-        docker("exec", "-u", "www-data", container, "php", "occ", "user:auth-tokens:add", ADMIN_USER)
+    fun createAppPassword(user: String = ADMIN_USER): String =
+        docker("exec", "-u", "www-data", container, "php", "occ", "user:auth-tokens:add", user)
             .lines().last { it.isNotBlank() }.trim()
 
-    fun credentials(): Credentials = Credentials(server, ADMIN_USER, createAppPassword())
+    fun credentials(user: String = ADMIN_USER): Credentials = Credentials(server, user, createAppPassword(user))
+
+    /** Creates [user] unless it exists. */
+    @Synchronized
+    fun ensureUser(user: String, displayName: String) {
+        if (runCatching { docker("exec", "-u", "www-data", container, "php", "occ", "user:info", user) }.isSuccess) return
+        docker(
+            "exec", "-u", "www-data", "-e", "OC_PASS=$USER_PASSWORD", container,
+            "php", "occ", "user:add", "--password-from-env", "--display-name", displayName, user,
+        )
+    }
 
     fun approveLogin(loginUrl: String, appPassword: String) {
         val loginToken = loginUrl.substringAfterLast('/')
@@ -39,6 +49,7 @@ class DockerNextcloud private constructor(private val container: String, val ser
         private const val IMAGE = "nextcloud:35"
         private const val ADMIN_USER = "admin"
         private const val ADMIN_PASSWORD = "admin-pass-123"
+        private const val USER_PASSWORD = "user-pass-correct-horse-42"
 
         val shared: DockerNextcloud by lazy {
             start().also { Runtime.getRuntime().addShutdownHook(Thread { it.close() }) }

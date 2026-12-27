@@ -1,5 +1,10 @@
 package com.dshatz.nextcloud.notes
 
+import com.dshatz.nextcloud.sharing.Share
+import com.dshatz.nextcloud.sharing.ShareOptions
+import com.dshatz.nextcloud.sharing.ShareService
+import com.dshatz.nextcloud.sharing.ShareType
+
 /** Nextcloud Notes API v1. */
 public interface NotesService {
     /** Loads all notes, optionally limited to [category], following server-side chunking. */
@@ -23,4 +28,30 @@ public interface NotesService {
 
     /** Notes in the trash bin, most recently deleted first. Notes inside a trashed category folder are not listed. */
     public suspend fun trashed(): List<TrashedNote>
+
+    /**
+     * Shares the note's file through [ShareService.create].
+     * A user or group sees it in their Notes app only if the share is mounted inside their notes folder;
+     * otherwise it is still in their Files.
+     */
+    public suspend fun share(
+        id: Long,
+        type: ShareType,
+        shareWith: String? = null,
+        options: ShareOptions = ShareOptions(),
+    ): Share
+
+    /** Shares the current user created for the note. */
+    public suspend fun shares(id: Long): List<Share>
+
+    /** Shares the folder of [category] (e.g. `work/projects`) with every note in it, including notes added later. */
+    public suspend fun shareCategory(
+        category: String,
+        type: ShareType,
+        shareWith: String? = null,
+        options: ShareOptions = ShareOptions(),
+    ): Share
+
+    /** Shares the current user created for the folder of [category]. */
+    public suspend fun categoryShares(category: String): List<Share>
 }

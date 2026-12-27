@@ -1,5 +1,6 @@
 package com.dshatz.nextcloud.user
 
+import com.dshatz.nextcloud.http.OcsResponse
 import de.jensklingenberg.ktorfit.http.GET
 import de.jensklingenberg.ktorfit.http.Headers
 import de.jensklingenberg.ktorfit.http.Path

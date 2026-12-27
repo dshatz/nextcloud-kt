@@ -1,6 +1,7 @@
 package com.dshatz.nextcloud.dav
 
 import com.dshatz.nextcloud.dav.DavNamespace.DAV
+import com.dshatz.nextcloud.dav.DavNamespace.OWNCLOUD
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import nl.adaptivity.xmlutil.serialization.XML
@@ -69,3 +70,22 @@ internal fun propfindBody(properties: SerialDescriptor): String {
         append("</d:prop></d:propfind>")
     }
 }
+
+@Serializable
+internal data class FileIdProperties(
+    @XmlElement @XmlSerialName("fileid", OWNCLOUD, "oc") val fileId: String? = null,
+)
+
+/** RFC 5323 `<d:searchrequest>` for the resource below [scope] with the given `oc:fileid`. */
+internal fun fileIdSearchBody(scope: DavPath, fileId: Long): String {
+    val href = scope.segments.joinToString("/", prefix = "/") { it.escapeXml() }
+    return """<?xml version="1.0" encoding="UTF-8"?>""" +
+        """<d:searchrequest xmlns:d="$DAV" xmlns:oc="$OWNCLOUD"><d:basicsearch>""" +
+        "<d:select><d:prop><oc:fileid/></d:prop></d:select>" +
+        "<d:from><d:scope><d:href>$href</d:href><d:depth>infinity</d:depth></d:scope></d:from>" +
+        "<d:where><d:eq><d:prop><oc:fileid/></d:prop><d:literal>$fileId</d:literal></d:eq></d:where>" +
+        "</d:basicsearch></d:searchrequest>"
+}
+
+private fun String.escapeXml(): String =
+    replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;")

@@ -1,10 +1,14 @@
 package com.dshatz.nextcloud
 
 import com.dshatz.nextcloud.dav.DavClient
+import com.dshatz.nextcloud.dav.UserFiles
 import com.dshatz.nextcloud.http.createHttpClient
 import com.dshatz.nextcloud.notes.NotesService
 import com.dshatz.nextcloud.notes.RemoteNotesService
 import com.dshatz.nextcloud.notes.createNotesApi
+import com.dshatz.nextcloud.sharing.RemoteShareService
+import com.dshatz.nextcloud.sharing.ShareService
+import com.dshatz.nextcloud.sharing.createSharingApi
 import com.dshatz.nextcloud.trash.RemoteTrashService
 import com.dshatz.nextcloud.trash.TrashService
 import com.dshatz.nextcloud.user.RemoteUserService
@@ -31,7 +35,17 @@ public class NextcloudClient internal constructor(
     /** WebDAV paths use the user id, which can differ from the login name. */
     private val userId = SuspendLazy { user.current().id }
 
-    public val trash: TrashService = RemoteTrashService(DavClient(httpClient, credentials.server), userId::get)
+    private val dav = DavClient(httpClient, credentials.server)
+
+    public val trash: TrashService = RemoteTrashService(dav, userId::get)
+
+    public val shares: ShareService = RemoteShareService(
+        Ktorfit.Builder()
+            .baseUrl("${credentials.server}/ocs/v2.php/apps/files_sharing/api/v1/")
+            .httpClient(httpClient)
+            .build()
+            .createSharingApi()
+    )
 
     public val notes: NotesService = RemoteNotesService(
         Ktorfit.Builder()
@@ -40,6 +54,8 @@ public class NextcloudClient internal constructor(
             .build()
             .createNotesApi(),
         trash,
+        shares,
+        UserFiles(dav, userId::get),
     )
 
     override fun close(): Unit = httpClient.close()

@@ -43,6 +43,17 @@ internal class DavClient(private val http: HttpClient, private val server: Serve
             .mapNotNull { response -> response.found?.let { DavResource(response.href.toDavPath(), it) } }
     }
 
+    /** Resources below [scope] whose `oc:fileid` is [fileId]: at most one, as file ids are unique. */
+    suspend fun findByFileId(scope: DavPath, fileId: Long): List<DavPath> {
+        val response = send(Search, DavPath.Root) {
+            setBody(TextContent(fileIdSearchBody(scope, fileId), ContentType.Text.Xml.withCharset(Charsets.UTF_8)))
+        }
+        return DavXml.decodeFromString(Multistatus.serializer(FileIdProperties.serializer()), response.bodyAsText())
+            .responses
+            .filter { it.found != null }
+            .map { it.href.toDavPath() }
+    }
+
     suspend fun get(path: DavPath): ByteArray = send(HttpMethod.Get, path).readRawBytes()
 
     /**
@@ -82,6 +93,7 @@ internal class DavClient(private val http: HttpClient, private val server: Serve
     private companion object {
         val Propfind = HttpMethod("PROPFIND")
         val Move = HttpMethod("MOVE")
+        val Search = HttpMethod("SEARCH")
         const val DEPTH = "Depth"
         const val DESTINATION = "Destination"
         const val OVERWRITE = "Overwrite"

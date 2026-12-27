@@ -8,6 +8,7 @@ Covered so far:
 - Login Flow v2 (browser login that returns an app password)
 - Notes app API (list, delta sync, create, update, delete, trashed notes)
 - Trash bin (list, download, restore, delete, empty) over WebDAV
+- Sharing of files, folders, notes and note categories (users, groups, public links, …) and recipient search
 - Current user profile and avatar
 
 API docs: https://dshatz.github.io/nextcloud-kt/
@@ -40,6 +41,24 @@ NextcloudClient.create(credentials, userAgent = "My App").use { client ->
     client.trash.restore(trashed.first().item)
 }
 ```
+
+### Sharing notes
+
+Notes are files, so they are shared through the Files sharing API:
+
+```kotlin
+val bob = client.shares.searchSharees("bob").first()
+client.notes.share(note.id, bob.type, bob.shareWith, ShareOptions(permissions = SharePermission.ReadWrite))
+
+val link = client.notes.shareCategory("recipes", ShareType.PublicLink, options = ShareOptions(password = "…"))
+println(link.url)
+
+client.shares.sharedWithMe()   // shares other users created for you
+```
+
+By default Nextcloud mounts a share in the recipient's files root, not in their notes folder,
+so the recipient's Notes app lists it only once it is inside that folder (moved there, or the server's
+share folder setting places it there). Otherwise the file is still in their Files.
 
 `userAgent` is what the user sees in Nextcloud's list of connected devices.
 

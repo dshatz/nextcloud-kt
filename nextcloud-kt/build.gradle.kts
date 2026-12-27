@@ -93,7 +93,7 @@ mavenPublishing {
 
     pom {
         name.set("nextcloud-kt")
-        description.set("Kotlin Multiplatform client for Nextcloud APIs: Login Flow v2, Notes, user profile.")
+        description.set("Kotlin Multiplatform client for Nextcloud APIs: Login Flow v2, Notes, sharing, trash, user profile.")
         inceptionYear.set("2026")
         url.set("https://github.com/dshatz/nextcloud-kt/")
         licenses {
